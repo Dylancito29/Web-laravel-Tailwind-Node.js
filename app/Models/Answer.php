@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Traits\hasHeart;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Answer extends Model
 {
     /** @use HasFactory<\Database\Factories\AnswerFactory> */
-    use HasFactory;
+    use HasFactory,hasHeart;
 
     protected $fillable = [
         'content',
@@ -31,9 +32,6 @@ class Answer extends Model
      * When Laravel fetches hearts for an answer, it automatically filters
      * where 'heartable_type' == 'App\Models\Answer' and 'heartable_id' == the answer's ID.
      */
-    public function hearts()
-    {
-        return $this->morphMany(Heart::class, 'heartable');
-    }
+
 
 }

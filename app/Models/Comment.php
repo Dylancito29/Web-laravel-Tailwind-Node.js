@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Traits\hasHeart;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Comment extends Model
 {
     /** @use HasFactory<\Database\Factories\CommentFactory> */
-    use HasFactory;
+    use HasFactory,hasHeart;
 
     protected $fillable = [
         'content',
@@ -26,10 +27,6 @@ class Comment extends Model
      * With just one extra line of code, this model now knows how to fetch all its likes
      * without creating a specific 'comment_hearts' pivot table. It's code recycling at its best!
      */
-    public function hearts()
-    {
-        return $this->morphMany(Heart::class, 'heartable');
-    }
 
 }
 
