@@ -81,12 +81,12 @@
     --}}
     <ul class="space-y-4">
         @foreach ($question->answers as $answer)
-        <li class="p-4  rounded-lg">
+        <li class="p-4  rounded-lg" wire:key="answer-item-{{ $answer->id }}">
             <div class="flex items-start gap-4">
 
                 {{-- Corazón de las respuestas alineado a la izquierda --}}
                 <div class="mt-1 flex-shrink-0">
-                    <livewire:heart :heartable="$answer"/>
+                    <livewire:heart :heartable="$answer" wire:key="heart-answer-{{ $answer->id }}"/>
                 </div>
 
                 <div class="flex-1">
@@ -104,7 +104,7 @@
                         🍅 NESTED POLYMORPHIC RELATIONSHIP: ANSWER COMMENTS
                     --}}
                     <div class="mt-4">
-                        <livewire:comment :commentable="$answer"/>
+                        <livewire:comment :commentable="$answer" wire:key="comments-answer-{{ $answer->id }}"/>
                     </div>
                 </div>
             </div>

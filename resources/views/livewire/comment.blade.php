@@ -52,8 +52,8 @@ $store = function () {
     {{-- We loop through the 'comments' relationship of whatever model was passed to us. --}}
     <ul class="my-4 space-y-2">
         @foreach ($commentable->comments as $comment)
-        <li class="flex items-center gap-2">
-
+        <li class="flex items-center gap-2" wire:key="comment-item-{{ $comment->id }}">
+            
             {{-- El cuadro blanco con el contenido a la izquierda --}}
             <div class="flex-1 bg-white/10 p-3 rounded-lg">
                 <p class="text-sm text-gray-300">{{ $comment->content }}</p>
@@ -65,9 +65,7 @@ $store = function () {
 
             {{-- Corazón por fuera a la derecha --}}
             <div class="flex-shrink-0">
-                <livewire:heart :heartable="$comment"/>
-            </div>
-
+                <livewire:heart :heartable="$comment" wire:key="heart-comment-{{ $comment->id }}"/>
         </li>
         @endforeach
     </ul>
