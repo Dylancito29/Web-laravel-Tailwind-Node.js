@@ -50,18 +50,25 @@ $store = function () {
 <div>
     {{-- 3️⃣ DISPLAY EXISTING COMMENTS --}}
     {{-- We loop through the 'comments' relationship of whatever model was passed to us. --}}
-    <ul class="space-y-2 mb-4">
+    <ul class="my-4 space-y-2">
         @foreach ($commentable->comments as $comment)
-            <li class="bg-white/10 p-3 rounded-lg">
-                <span>
-                    <p class="text-sm text-gray-300">{{ $comment->content }}</p>
-                    <p class="text-xs text-gray-500 mt-1">
-                        {{ $comment->user->name }} | {{ $comment->created_at->diffForHumans() }}
-                    </p>
-                </span>
-                
+        <li class="flex items-center gap-2">
 
-            </li>
+            {{-- El cuadro blanco con el contenido a la izquierda --}}
+            <div class="flex-1 bg-white/10 p-3 rounded-lg">
+                <p class="text-sm text-gray-300">{{ $comment->content }}</p>
+
+                <p class="text-xs text-gray-500 mt-1">
+                    {{ $comment->user->name }} | {{ $comment->created_at->diffForHumans() }}
+                </p>
+            </div>
+
+            {{-- Corazón por fuera a la derecha --}}
+            <div class="flex-shrink-0">
+                <livewire:heart :heartable="$comment"/>
+            </div>
+
+        </li>
         @endforeach
     </ul>
 

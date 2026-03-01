@@ -11,8 +11,8 @@
 {{-- 🏗️ LAYOUT: We wrap everything ins ide our main app layout component --}}
 <x-forum.layouts.app>
     <div class="flex items-center gap-2 w-full my-8">
-        {{-- Placeholder for the "Heart/Like" button --}}
-        
+
+
         <livewire:heart :heartable="$question"/>
 
         <div class="w-full">
@@ -81,34 +81,31 @@
     --}}
     <ul class="space-y-4">
         @foreach ($question->answers as $answer)
-        <li>
-            <div class="flex items-start gap-2">
-                <div>&hearts;</div>
+        <li class="p-4  rounded-lg">
+            <div class="flex items-start gap-4">
 
-                <div>
+                {{-- Corazón de las respuestas alineado a la izquierda --}}
+                <div class="mt-1 flex-shrink-0">
+                    <livewire:heart :heartable="$answer"/>
+                </div>
+
+                <div class="flex-1">
                     {{-- 💬 ANSWER CONTENT --}}
                     <p class="text-sm text-gray-300">
                         {{ $answer->content }}
                     </p>
-                    <p class="text-xs text-gray-500">
+
+                    <p class="text-xs text-gray-500 mt-2">
                         {{ $answer->user->name }} |
                         {{ $answer->created_at->diffForHumans() }}
                     </p>
 
                     {{--
                         🍅 NESTED POLYMORPHIC RELATIONSHIP: ANSWER COMMENTS
-                        "Now, for THIS specific answer, give me all its comments."
-                        Notice how we use $answer->comments, NOT $question->comments.
-
-                        ⚡ LIVEWIRE COMPONENT CALL
-                        Here we reuse the EXACT SAME component we used for the Question.
-                        But this time, we pass the $answer model instead of the $question model.
-                        The component's internal logic handles the polymorphic relationship automatically!
                     --}}
-                    <ul class="my-4 space-y-2">
-
+                    <div class="mt-4">
                         <livewire:comment :commentable="$answer"/>
-                    </ul>
+                    </div>
                 </div>
             </div>
         </li>

@@ -356,37 +356,43 @@ Livewire is a magical tool in Laravel that allows you to write dynamic interface
 
 **Volt** is the most modern and elegant way to write Livewire components. It allows you to have the logic (PHP) and the view (HTML/Blade) in a single file, making it super fast to develop.
 
-### How to create a Functional Volt Component?
+### How to create a Class-Based Volt Component?
 
-To create a reactive component (for example, a "Like" button or a comment system), we use the following command in the terminal:
+To create a reactive component (for example, a "Like" button or a comment system), we strongly recommend using the Class API. Use the following command in the terminal:
 
 ```bash
-php artisan make:volt component-name --functional
+php artisan make:volt component-name --class
 ```
 
-**Why do we use `--functional`?**
-Because it tells Volt to use the "Functional API". This means it won't create a traditional PHP class, but instead will use simple functions within the same Blade file. It's lighter, requires less code, and is the recommended way for small to medium components.
+**Why do we strongly recommend `--class`?**
+Because it tells Volt to use a traditional Object-Oriented Programming (OOP) class syntax, similar to pure Livewire or standard Laravel controllers.
+- It is more robust and scalable as your component grows.
+- It teaches you good OOP principles.
+- Code looks familiar if you read standard Livewire documentation.
 
-### Anatomy of a Functional Volt Component
+### Anatomy of a Class-Based Volt Component
 
-When you run the command (e.g., `php artisan make:volt heart --functional`), a file is created at `resources/views/livewire/heart.blade.php`.
+When you run the command (e.g., `php artisan make:volt heart --class`), a file is created at `resources/views/livewire/heart.blade.php`.
 
 The file is divided into two main parts:
 
 #### 1. The Logic (PHP)
-It goes at the top, enclosed in `<?php ?>` tags. Here you define the state (variables) and actions (functions).
+It goes at the top, enclosed in `<?php ?>` tags. Here you define a class where you declare public properties (state) and methods (actions).
 
 ```php
 <?php
-use function Livewire\Volt\{state, action};
+use Livewire\Volt\Component;
 
-// 1. Define the state (variables that can change)
-state(['count' => 0]);
+new class extends Component {
+    // 1. Define the state (public properties)
+    public int $count = 0;
 
-// 2. Define actions (what happens when the user interacts)
-$increment = action(function () {
-    $this->count++;
-});
+    // 2. Define actions (methods)
+    public function increment(): void 
+    {
+        $this->count++;
+    }
+};
 ?>
 ```
 
