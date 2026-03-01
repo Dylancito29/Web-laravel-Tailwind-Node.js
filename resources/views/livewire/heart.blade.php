@@ -77,7 +77,7 @@ new class extends Component {
 
 <div class="flex items-center space-x-1">
     {{-- La etiqueta button previene salto de página y wire:click ejecuta el código PHP --}}
-    <button wire:click="toggleHeart" class="focus:outline-none transition-transform duration-200 transform hover:scale-110">
+    <button wire:click="toggleHeart" class="focus:outline-none transition-transform duration-200 transform hover:scale-110 cursor-pointer">
 
         @if ($isHearted)
             {{-- Usuario dio like: Corazón Relleno Red --}}
