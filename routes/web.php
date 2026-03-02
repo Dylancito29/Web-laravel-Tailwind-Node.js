@@ -24,6 +24,11 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 // 🔑 KEY CONCEPT: Route Model Binding
 // Because we used `{question}` here, and `show(Question $question)` in the controller,
 // Laravel AUTOMATICALLY finds the Question with ID=5 for us. Magic! 🎩
+Route::get('questions', [QuestionController::class,'index'])->name('questions.index');
+Route::get('questions/create',[QuestionController::class,'create'])->name('questions.create');
+Route::post('questions',[QuestionController::class,'store'])->name('questions.store');
+Route::get('questions/edit/{question}',[QuestionController::class,'edit'])->name('questions.edit');
+Route::put('questions/{question}',[QuestionController::class,'update'])->name('questions.update');
 Route::get('questions/{question}', [QuestionController::class, 'show'])->name('questions.show');
 
 // Route to handle submitting a new answer to a specific question
@@ -33,7 +38,7 @@ Route::get('questions/{question}', [QuestionController::class, 'show'])->name('q
 Route::post('questions/{question}/answers', [AnswerController::class, 'store'])->name('answers.store');
 
 // Changed from POST to DELETE to follow RESTful conventions
-Route::delete('questions/{question}', [QuestionController::class, 'destroy'])->name('question.destroy');
+Route::delete('questions/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
 
 // 3. Authenticated Routes
 // These routes are protected by a bouncer (Middleware).

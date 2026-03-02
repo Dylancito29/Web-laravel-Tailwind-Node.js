@@ -13,6 +13,13 @@ class Question extends Model
     /** @use HasFactory<\Database\Factories\QuestionFactory> */
     use HasFactory,hasHeart;
 
+    protected $fillable = [
+        'title',
+        'description',
+        'category_id',
+        'user_id',
+    ];
+
     public function answers(){
         return $this->hasMany(Answer::class);
     }
