@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Question;
+use GuzzleHttp\Psr7\Query;
 use Illuminate\Http\Request;
 
 class QuestionController extends Controller
@@ -27,11 +28,34 @@ class QuestionController extends Controller
         // Why? To avoid the "N+1 Problem" in the view.
         // Instead of making 1 database query for every single answer to find its author,
         // we load them all at once here. Efficient! ⚡
-        $question->load('answers', 'category', 'user');
+        $userId = 20;
+        $question->load([
+            'user',
+            'category',
+            'answers' => fn ($query) => $query->with([
+                'user',
+                'hearts' => fn ($query) => $query->where('user_id', $userId),
+                'comments' => fn ($query) => $query->with([
+                    'user',
+                    'hearts' => fn ($query) => $query->where('user_id', $userId),
+                ]),
+            ]),
+            'comments' => fn ($query) => $query->with([
+                'user',
+                'hearts' => fn ($query) => $query->where('user_id', $userId),
+            ]),
+            'hearts' => fn ($query) => $query->where('user_id', $userId),
+        ]);
 
         // We return the view 'questions.show' (resources/views/questions/show.blade.php)
         // compact('question') creates an array like ['question' => $question] to send data to the view.
         return view('questions.show', compact('question'));
+    }
+
+    public function destroy(Question $question){
+
+        $question->delete();
+        return redirect()->route('home');
     }
 }
 

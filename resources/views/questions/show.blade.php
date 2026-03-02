@@ -42,7 +42,7 @@
                     </a>
 
                     {{-- 🗑️ DELETE FORM --}}
-                    <form action="#" onsubmit="return confirm('¿Estás seguro de eliminar esta pregunta?');">
+                    <form action="{{ route('question.destroy', $question) }}" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta pregunta?');">
                         {{-- 🛡️ @csrf: Cross-Site Request Forgery protection. Mandatory for POST/PUT/DELETE forms in Laravel. --}}
                         @csrf
                         {{-- 🔄 @method('DELETE'): HTML forms only support GET and POST. This fakes a DELETE request. --}}

@@ -30,18 +30,38 @@ class Question extends Model
         return $this->morphMany(Comment::class,'commentable');
     }
 
-    /**
-     * Polymorphic relation: "A Question can receive many Hearts".
-     *
-     * Analogy: Think of 'morphMany' as a universal mailbox. Instead of having a specific mailbox
-     * just for questions (like question_id), this single mailbox ('hearts' table) accepts mail
-     * for Questions, Answers, and Comments.
-     *
-     * The word 'heartable' tells Laravel to look for two columns in the `hearts` table:
-     * 1. 'heartable_type' -> It must say "App\Models\Question"
-     * 2. 'heartable_id'   -> It must match the ID of this specific question.
-     */
+    public static function booted()
+    {
+        // Hook into the 'deleting' model event to perform cascading deletes
+        static::deleting(function ($question) {
 
+                // Delete all hearts (likes) directly associated with this question
+                $question->hearts()->delete();
+
+                // Iterate through all comments belonging to this question
+                $question->comments()->get()->each(function ($comment) {
+                    // Delete hearts associated with the comment, then delete the comment itself
+                    $comment->hearts()->delete();
+                    $comment->delete();
+                });
+
+                // Iterate through all answers belonging to this question
+                $question->answers()->get()->each(function ($answer) {
+                    // Delete hearts directly associated with the answer
+                    $answer->hearts()->delete();
+
+                    // Iterate through all comments on this specific answer
+                    $answer->comments()->get()->each(function ($comment) {
+                        // Delete hearts associated with the answer's comment, then delete the comment
+                        $comment->hearts()->delete();
+                        $comment->delete();
+                    });
+
+                });
+
+        });
+
+   }
 
 
 

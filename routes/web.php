@@ -32,6 +32,9 @@ Route::get('questions/{question}', [QuestionController::class, 'show'])->name('q
 // The {question} parameter uses Route Model Binding to automatically fetch the Question model.
 Route::post('questions/{question}/answers', [AnswerController::class, 'store'])->name('answers.store');
 
+// Changed from POST to DELETE to follow RESTful conventions
+Route::delete('questions/{question}', [QuestionController::class, 'destroy'])->name('question.destroy');
+
 // 3. Authenticated Routes
 // These routes are protected by a bouncer (Middleware).
 // Only users with an ID badge (Logged in) can pass.
