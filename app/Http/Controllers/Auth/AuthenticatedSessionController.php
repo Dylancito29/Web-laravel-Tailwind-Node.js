@@ -28,7 +28,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // 🔄 Redirection after Login
+        // The `intended()` method tries to send the user back to the URL they were trying to access
+        // before they were prompted to log in. If they came directly to the login page,
+        // it defaults to the route provided here (we changed it from 'dashboard' to 'home').
+        return redirect()->intended(route('home', absolute: false));
     }
 
     /**

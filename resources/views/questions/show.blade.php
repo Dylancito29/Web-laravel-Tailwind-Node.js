@@ -36,10 +36,16 @@
                     {{ $question->created_at->diffForHumans() }}
                 </p>
 
+                @auth
+
                 <div class="flex items-center gap-2">
+                    @can('update',$question)
                     <a href=" {{ route('questions.edit', $question) }} " class="text-xs font-semibold hover:underline">
                         Edit
                     </a>
+                    @endcan
+
+                    @can('delete',$question)
 
                     {{-- 🗑️ DELETE FORM --}}
                     <form action="{{ route('questions.destroy', $question) }}" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar esta pregunta?');">
@@ -51,7 +57,9 @@
                             Eliminar
                         </button>
                     </form>
+                    @endcan
                 </div>
+                @endauth
             </div>
         </div>
     </div>
@@ -120,33 +128,29 @@
         - @csrf: Generates a hidden token to protect against Cross-Site Request Forgery attacks.
         - name="content": The key used to package the textarea's data in the HTTP request payload.
     --}}
-    <div class="mt-10 pt-6 border-t border-gray-800">
-        <h3 class="text-lg font-semibold text-white mb-4">Tu respuesta</h3>
+    <div class="mt-8">
+        @auth
+        <h3 class="text-lg font-semibold mb-2">Tu Respuesta...</h3>
+
         <form action="{{ route('answers.store', $question) }}" method="POST">
             @csrf
-            <div class="flex flex-col gap-3">
-                <textarea
-                    name="content"
-                    rows="4"
-                    class="w-full rounded-lg bg-gray-900 border border-gray-700 text-white text-sm p-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-y transition-all"
-                    placeholder="Escribe tu respuesta detallada aquí..."
-                    required
-                ></textarea>
 
-                @error('content')
-                    <span class="text-red-500 text-xs">{{ $message }}</span>
-                @enderror
-
-                <div class="flex justify-end">
-                    <button
-                        type="submit"
-                        class="text-sm text-white bg-blue-600 hover:bg-blue-500 rounded-md px-6 py-2.5 cursor-pointer font-semibold transition-colors shadow-sm"
-                    >
-                        Publicar respuesta
-                    </button>
-                </div>
+            <div class="mb-2">
+                <textarea name="content" rows="6" class="w-full p-2 border rounded-md text-xs" required></textarea>
+                @error('content')<span class="block text-red-500 text-xs">{{ $message }}</span>@enderror
             </div>
+
+            <button type="submit" class="rounded-md bg-blue-600 hover:bg-blue-500 px-4 py-2 text-white cursor-pointer">
+                Enviar Respuesta
+            </button>
         </form>
+        @else
+        <p class="text-gray-500">
+            <a href="{{ route('login') }}" class="text-blue-600 hover:underline">
+                Inicia sesión para responder
+            </a>
+        </p>
+        @endauth
     </div>
 
 </x-forum.layouts.app>

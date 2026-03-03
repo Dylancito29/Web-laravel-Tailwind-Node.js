@@ -2,91 +2,75 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreQuestionRequest;
+use App\Http\Requests\UpdateQuestionRequest;
 use App\Models\Category;
 use App\Models\Question;
-use GuzzleHttp\Psr7\Query;
-use Illuminate\Http\Request;
+use App\Support\QuestionShowLoader;
 
 class QuestionController extends Controller
 {
     /**
-     * 🕵️‍♀️ Method: show()
-     * ------------------
-     * Purpose: Displays a single question with all its juicy details.
+     * Display the specified question.
      *
      * @param Question $question
-     *      ✨ "Route Model Binding" Magic:
-     *      Laravel sees the URL is `/questions/{question}` and automatically assumes
-     *      you want the Question model with that ID. It fetches it from the DB for you!
-     *      So, $question is already the data, not just an ID number.
+     * @param QuestionShowLoader $loader
+     * @return \Illuminate\View\View
      */
-    public function show(Question $question)
+    public function show(Question $question, QuestionShowLoader $loader)
     {
-        // 🐢 Lazy Eager Loading
-        // We already have the "burger" ($question) in hand (thanks to the magic above).
-        // Now, we tell the waiter: "Oh, btw, bring me the fries (answers) and the drink (user) too."
-        //
-        // Why? To avoid the "N+1 Problem" in the view.
-        // Instead of making 1 database query for every single answer to find its author,
-        // we load them all at once here. Efficient! ⚡
-        $userId = 20;
-        $question->load([
-            'user',
-            'category',
-            'answers' => fn ($query) => $query->with([
-                'user',
-                'hearts' => fn ($query) => $query->where('user_id', $userId),
-                'comments' => fn ($query) => $query->with([
-                    'user',
-                    'hearts' => fn ($query) => $query->where('user_id', $userId),
-                ]),
-            ]),
-            'comments' => fn ($query) => $query->with([
-                'user',
-                'hearts' => fn ($query) => $query->where('user_id', $userId),
-            ]),
-            'hearts' => fn ($query) => $query->where('user_id', $userId),
-        ]);
+        // Load the question's relationships via the dedicated loader to avoid N+1 issues
+        $loader->load($question);
 
-        // We return the view 'questions.show' (resources/views/questions/show.blade.php)
-        // compact('question') creates an array like ['question' => $question] to send data to the view.
-        return view('questions.show', compact('question'));
+        return view('questions.show', [
+            'question' => $question,
+        ]);
     }
 
-    public function index(){
+    /**
+     * Display a paginated listing of all questions.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function index()
+    {
         $questions = Question::with([
             'user',
             'category',
-
         ])
         ->latest()
         ->paginate(24);
 
         return view('questions.index',[
-            'questions'=>$questions,
+            'questions' => $questions,
         ]);
     }
 
-    public function create(){
+    /**
+     * Show the form for creating a new question.
+     * Fetches all available categories to populate the select dropdown.
+     *
+     * @return \Illuminate\View\View
+     */
+    public function create()
+    {
         $categories = Category::all();
-
 
         return view('questions.create', [
             'categories' => $categories,
         ]);
     }
 
-
-    public function store(Request $request)
+    /**
+     * Store a newly created question in the database.
+     *
+     * @param StoreQuestionRequest $request The validated request data
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function store(StoreQuestionRequest $request)
     {
-        $request->validate([
-            'category_id'   => 'required|exists:categories,id',
-            'title'         => 'required|string|max:255',
-            'description'   => 'required|string',
-        ]);
-
         $question = Question::create([
-            'user_id'      => 20,
+            'user_id'      => auth()->id(),
             'category_id'  => $request->category_id,
             'title'        => $request->title,
             'description'  => $request->description,
@@ -94,37 +78,48 @@ class QuestionController extends Controller
 
         return redirect()->route('questions.show', $question);
     }
-    public function edit(Question $question){
+
+    /**
+     * Show the form for editing an existing question.
+     *
+     * @param Question $question
+     * @return \Illuminate\View\View
+     */
+    public function edit(Question $question)
+    {
         $categories = Category::all();
-        return view('questions.edit',[
-            'question' => $question,
+        return view('questions.edit', [
+            'question'   => $question,
             'categories' => $categories,
         ]);
-
     }
 
-    public function update(Request $request, Question $question)
+    /**
+     * Update the specified question in the database.
+     *
+     * @param UpdateQuestionRequest $request The validated request data
+     * @param Question $question
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function update(UpdateQuestionRequest $request, Question $question)
     {
-        $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'title'      => 'required|string|max:255',
-            'description' => 'required|string',
-
-        ]);
-
         $question->update([
             'category_id' => $request->category_id,
-            'title'  => $request->title,
-            'description' =>$request->description,
-
+            'title'       => $request->title,
+            'description' => $request->description,
         ]);
-        return redirect()->route('questions.show', $question);
 
+        return redirect()->route('questions.show', $question);
     }
 
-
-    public function destroy(Question $question){
-
+    /**
+     * Remove the specified question from the database.
+     *
+     * @param Question $question
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function destroy(Question $question)
+    {
         $question->delete();
         return redirect()->route('home');
     }

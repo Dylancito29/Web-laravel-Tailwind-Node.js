@@ -16,22 +16,23 @@ class Answer extends Model
         'user_id',
     ];
 
-    public function user(){
+    /**
+     * Get the user that wrote the answer.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function user()
+    {
         return $this->belongsTo(User::class);
-
-    }
-    public function comments(){
-        return $this->morphMany(Comment::class,'commentable');
     }
 
     /**
-     * Polymorphic relation: "An Answer can receive many Hearts".
+     * Get all of the answer's comments.
      *
-     * Analogy: Just like a Question, an Answer can also receive packages
-     * from the "Hearts" universal mailbox.
-     * When Laravel fetches hearts for an answer, it automatically filters
-     * where 'heartable_type' == 'App\Models\Answer' and 'heartable_id' == the answer's ID.
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
      */
-
-
+    public function comments()
+    {
+        return $this->morphMany(Comment::class,'commentable');
+    }
 }

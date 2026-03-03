@@ -16,18 +16,25 @@ class Comment extends Model
         'user_id',
     ];
 
-    public function user(){
+    /**
+     * Get the user that wrote the comment.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
     /**
-     * Polymorphic relation: "A Comment can receive many Hearts".
+     * Get the parent commentable model (Question or Answer).
      *
-     * Analogy: Again, the Comment is plugging into the 'heartable' polymorphic interface.
-     * With just one extra line of code, this model now knows how to fetch all its likes
-     * without creating a specific 'comment_hearts' pivot table. It's code recycling at its best!
+     * @return \Illuminate\Database\Eloquent\Relations\MorphTo
      */
-
+    public function commentable()
+    {
+        return $this->morphTo();
+    }
 }
 
 

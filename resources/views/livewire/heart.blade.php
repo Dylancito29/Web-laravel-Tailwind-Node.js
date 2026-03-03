@@ -1,71 +1,77 @@
 <?php
 
 use Livewire\Volt\Component;
-use Illuminate\Database\Eloquent\Model; // Magic to accept ANY eloquent model
-use Illuminate\Support\Facades\Auth;    // Access to current user's session
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 new class extends Component {
     /**
-     * 🧩 THE HEARTABLE COMPONENT (Polymorphic Lego Piece)
+     * The model instance that can receive hearts (Polymorphic relationship).
+     * This acts as a universal receiver for Question, Answer, or Comment models.
      *
-     * $heartable acts as a universal receiver.
-     * Analogy: Think of it as a generic "USB-C port". It doesn't matter if you
-     * plug in a Phone (Question), a Keyboard (Answer), or a Mouse (Comment).
-     * As long as the model has the "hearts()" polymorphic relationship, it fits!
+     * @var Model
      */
     public Model $heartable;
 
     /**
-     * 📊 REACTIVE STATE
-     * Livewire automatically watches these variables. If we change them in PHP,
-     * Livewire updates the HTML instantly without refreshing the page.
+     * The total number of hearts for the given model.
+     * Automatically watched by Livewire to reactively update the UI.
+     *
+     * @var int
      */
     public int $heartsCount = 0;
+
+    /**
+     * Indicates whether the currently authenticated user has hearted the model.
+     *
+     * @var bool
+     */
     public bool $isHearted = false;
 
     /**
-     * 🏗️ MOUNT() - The Component's Builder
-     * This function runs EXACTLY ONCE when the browser first loads this component.
-     * It prepares the initial numbers and checks if the user already clicked "like" in the past.
+     * Initialize the component.
+     * Runs once when the component is mounted, setting the initial properties states.
+     *
+     * @param Model $heartable
+     * @return void
      */
     public function mount(Model $heartable)
     {
         $this->heartable = $heartable;
 
-        // Count total hearts from the database using the polymorphic relationship
+        // Retrieve preloaded hearts count from relation or execute query
         $this->heartsCount = $heartable->hearts()->count();
 
-        // 🚨 Note: Forcing ID '20' temporarily to bypass Auth logic during development.
-        // In a real production app, use Auth::check() and Auth::id().
-        $this->isHearted = $heartable->hearts()->where('user_id', 20)->exists();
+        // Check if the authenticated user has already hearted the entity
+        if (Auth::check()) {
+            $this->isHearted = $heartable->hearts()->where('user_id', Auth::id())->exists();
+        }
     }
 
     /**
-     * 🎛️ TOGGLE HEART - The "Switch"
-     * This function is triggered by the HTML button using wire:click="toggleHeart"
+     * Toggle the heart status.
+     * Executed when the user clicks the heart button via `wire:click`.
+     *
+     * @return void
      */
     public function toggleHeart()
     {
-        // 🚨 Note: Authentication protection commented out for local development.
-        // if (!Auth::check()){
-        //     return $this->redirect('/login', navigate: true);
-        // }
+        if (!Auth::check()){
+            return $this->redirect(route('login'), navigate: true);
+        }
 
-        $userId = 20; // Simulated user ID for testing
+        $userId = Auth::id();
 
-        // 1. Look in the DB: "Has User #20 already liked this specific model?"
+        // Look for an existing heart record by the user on this specific model
         $existingHeart = $this->heartable->hearts()->where('user_id', $userId)->first();
 
         if ($existingHeart) {
-            // Analogy: Returning the package.
-            // The like exists, so we delete it (unlike), flip the visual switch and subtract 1.
+            // Heart exists, delete it (unlike) and update counters
             $existingHeart->delete();
             $this->isHearted = false;
             $this->heartsCount--;
-
         } else {
-            // Analogy: Sending a new package.
-            // Eloquent automatically attaches 'heartable_id' and 'heartable_type' behind the scenes!
+            // No heart found, create a new record automatically linking polymorphic types
             $this->heartable->hearts()->create([
                 'user_id' => $userId
             ]);
@@ -76,6 +82,7 @@ new class extends Component {
 }; ?>
 
 <div class="flex items-center space-x-1">
+    @auth
     {{-- La etiqueta button previene salto de página y wire:click ejecuta el código PHP --}}
     <button wire:click="toggleHeart" class="focus:outline-none transition-transform duration-200 transform hover:scale-110 cursor-pointer">
 
@@ -97,6 +104,15 @@ new class extends Component {
         @endif
 
     </button>
+    @else
+    {{-- Usuario NO autenticado: Corazón Grisáceo sin botón --}}
+    <svg class="w-6 h-6 text-gray-500 dark:text-gray-400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+    </svg>
+    <span class="text-sm font-medium text-gray-500 dark:text-gray-400">
+        {{ $heartsCount }}
+    </span>
+    @endauth
 
     {{-- Mostramos el contador numérico del lado derecho del SVG --}}
 </div>

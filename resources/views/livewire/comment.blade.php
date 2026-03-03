@@ -1,50 +1,38 @@
 <?php
 
-use function Livewire\Volt\{state};
+use Livewire\Volt\Component;
 
 /**
- * ⚡ LIVEWIRE VOLT COMPONENT: The Comment System
- * This is a Single File Component (SFC). It contains both the PHP logic (backend)
- * and the Blade view (frontend) in one place.
+ * Livewire Volt Component: Comment System
+ * A Single File Component (SFC) handling relationship-agnostic comments.
  */
+new class extends Component {
+    // The polymorphic parent model (Question or Answer)
+    public $commentable = null;
 
-// 1️⃣ STATE: The variables that Livewire will track and update automatically.
-// Think of this as the "memory" of our component.
-state([
-    // $commentable holds the Model we are commenting on (either a Question or an Answer).
-    // It is passed from the parent view like this: <livewire:comment :commentable="$question" />
-    'commentable' => null,
+    // Toggles the visibility of the new comment form
+    public $showForm = false;
 
-    // $showForm is a boolean flag to toggle the visibility of the comment textarea.
-    'showForm' => false,
+    // Stores the input text for a new comment
+    public $body = '';
 
-    // $body holds the actual text the user types into the textarea.
-    // It is bound to the input using wire:model="body".
-    'body' => '',
-]);
+    // Store action: validates and persists the new comment to the database
+    public function store()
+    {
+        $this->validate([
+            'body' => 'required|string|max:1000',
+        ]);
 
-// 2️⃣ ACTIONS: The functions that run when the user interacts with the component.
-// This function is triggered when the form is submitted (wire:submit="store").
-$store = function () {
-    // Step A: Validation. Ensure the user actually typed something before saving.
-    $this->validate([
-        'body' => 'required|string|max:1000',
-    ]);
+        $this->commentable->comments()->create([
+            'content' => $this->body,
+            'user_id' => auth()->id(),
+        ]);
 
-    // Step B: Save to Database.
-    // We use the polymorphic relationship 'comments()' defined in the Question/Answer models.
-    // Laravel automatically fills in the 'commentable_id' and 'commentable_type' for us!
-    $this->commentable->comments()->create([
-        'content' => $this->body,
-        'user_id' => 20, // Attach the comment to the currently logged-in user.
-    ]);
-
-    // Step C: Reset the state.
-    // Clear the textarea and hide the form so the user sees the updated comments immediately.
-    $this->body = '';
-    $this->showForm = false;
+        // Reset component state after saving
+        $this->body = '';
+        $this->showForm = false;
+    }
 };
-
 ?>
 
 <div>
@@ -53,7 +41,7 @@ $store = function () {
     <ul class="my-4 space-y-2">
         @foreach ($commentable->comments as $comment)
         <li class="flex items-center gap-2" wire:key="comment-item-{{ $comment->id }}">
-            
+
             {{-- El cuadro blanco con el contenido a la izquierda --}}
             <div class="flex-1 bg-white/10 p-3 rounded-lg">
                 <p class="text-sm text-gray-300">{{ $comment->content }}</p>
@@ -66,9 +54,11 @@ $store = function () {
             {{-- Corazón por fuera a la derecha --}}
             <div class="flex-shrink-0">
                 <livewire:heart :heartable="$comment" wire:key="heart-comment-{{ $comment->id }}"/>
+            </div>
         </li>
         @endforeach
     </ul>
+    @auth
 
     {{-- 4️⃣ TOGGLE FORM BUTTON --}}
     @if (!$showForm)
@@ -95,4 +85,13 @@ $store = function () {
         </form>
     </div>
     @endif
+
+    @else
+    {{-- Si el usuario no está autenticado, mostramos un mensaje --}}
+    <p class="mt-2 text-xs text-gray-500">
+        <a href="{{ route('login') }}" class="text-blue-400 hover:underline">
+            Inicia sesión para agregar un comentario
+        </a>
+    </p>
+    @endauth
 </div>

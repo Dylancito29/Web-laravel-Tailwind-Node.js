@@ -20,23 +20,52 @@ class Question extends Model
         'user_id',
     ];
 
-    public function answers(){
+    /**
+     * Get the answers associated with the question.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function answers()
+    {
         return $this->hasMany(Answer::class);
     }
 
-
-    public function category(){
+    /**
+     * Get the category that owns the question.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function category()
+    {
         return $this->belongsTo(Category::class);
     }
 
-    public function user(){
+    /**
+     * Get the user that authored the question.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function user()
+    {
         return $this->belongsTo(User::class);
-
     }
-    public function comments(){
+
+    /**
+     * Get all of the question's comments.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function comments()
+    {
         return $this->morphMany(Comment::class,'commentable');
     }
 
+    /**
+     * Bootstrap the model and its traits.
+     * Handles cascading deletes for polymorphic relationships.
+     *
+     * @return void
+     */
     public static function booted()
     {
         // Hook into the 'deleting' model event to perform cascading deletes

@@ -45,6 +45,9 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // 🔄 Redirection after Registration
+        // Once the user successfully creates a new account, they are automatically logged in 
+        // and redirected here. We changed it from 'dashboard' to the 'home' page.
+        return redirect(route('home', absolute: false));
     }
 }

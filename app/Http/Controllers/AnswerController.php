@@ -9,7 +9,7 @@ class AnswerController extends Controller
 {
     /**
      * Store a newly created answer in storage.
-     * 
+     *
      * @param Request $request The incoming HTTP request containing the form data.
      * @param Question $question The question model automatically resolved by Laravel (Route Model Binding).
      */
@@ -26,7 +26,7 @@ class AnswerController extends Controller
         $question->answers()->create([
             'content' => $request->content,
             // Hardcoded user ID for testing purposes (should be auth()->id() in production)
-            'user_id' => 20, // Fallback to 1 if not logged in for testing
+            'user_id' => auth()->id(), // Fallback to 1 if not logged in for testing
         ]);
 
         // 3. Redirect the user back to the question view
